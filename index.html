@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مولد الحسابات + نظام الحماية المتكامل مع فايربيز</title>
+<style>
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #0f0f0f; color: #f1f1f1; text-align: center; padding: 20px 10px; margin: 0;
+    }
+    
+    /* شاشة تسجيل الدخول */
+    .login-overlay {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+        display: flex; justify-content: center; align-items: center; z-index: 9999;
+        transition: opacity 0.4s ease-in-out;
+    }
+    .login-box {
+        background: #1e1e1e; padding: 40px 30px; border-radius: 20px;
+        box-shadow: 0 15px 50px rgba(0,0,0,0.8); text-align: center;
+        border: 2px solid #e1306c; width: 90%; max-width: 380px;
+        position: relative;
+    }
+    .login-box h3 { margin-top: 0; color: #e1306c; margin-bottom: 25px; font-size: 22px; }
+    .login-input {
+        width: 100%; padding: 15px; margin-bottom: 20px; border-radius: 10px;
+        border: 1px solid #555; background: #111; color: #fff;
+        font-size: 16px; text-align: center; outline: none; box-sizing: border-box;
+        letter-spacing: 3px; font-weight: bold;
+    }
+    .login-input:focus { border-color: #bc1888; box-shadow: 0 0 10px rgba(188, 24, 136, 0.4); }
+    .login-btn-submit {
+        background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+        color: white; width: 100%; padding: 15px; border: none; border-radius: 10px;
+        font-size: 18px; cursor: pointer; font-weight: bold; transition: all 0.3s;
+    }
+    .login-btn-submit:hover { opacity: 0.9; transform: scale(1.02); }
+    .error-msg {
+        color: #ff4757; margin-top: 15px; font-size: 14px;
+        font-weight: bold; opacity: 0; transition: opacity 0.3s; display: block; height: 20px;
+    }
+
+    /* ستايلات المحتوى الأساسي */
+    .container {
+        max-width: 550px; margin: auto; background: #1e1e1e; padding: 25px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h2 { margin-top: 0; color: #e1306c; }
+    
+    .base-email-box { background: #333; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 4px solid #f1c40f; }
+    .base-email-box input { width: 100%; background: transparent; border: 1px solid #555; color: #f1c40f; padding: 10px; border-radius: 5px; margin-top: 5px; text-align: center; font-weight: bold; }
+
+    .input-group { display: flex; justify-content: space-between; margin-bottom: 12px; align-items: center; background: #2a2a2a; padding: 5px 15px; border-radius: 10px; gap: 5px; }
+    input.data-input { background: transparent; color: #fff; padding: 10px; border: none; width: 50%; outline: none; font-size: 15px; }
+    .label-badge { background: #444; font-size: 12px; padding: 3px 8px; border-radius: 5px; margin-left: 5px; color: #ddd; white-space: nowrap; }
+    button { padding: 10px 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; font-size: 13px; }
+    .btn-copy { background: #4CAF50; color: white; }
+    .btn-copy:hover { background: #45a049; }
+    .btn-download { background: #e67e22; color: white; }
+    .btn-download:hover { background: #d35400; }
+    
+    .btn-generate { background: #0088cc; color: white; width: 100%; padding: 15px; font-size: 18px; margin-bottom: 10px; }
+    .btn-generate:hover { background: #0077b5; }
+    
+    .safety-checklist { background: #2c3e50; padding: 15px; border-radius: 10px; margin-bottom: 15px; text-align: right; border-right: 4px solid #e74c3c; }
+    .safety-checklist label { display: block; margin-bottom: 10px; cursor: pointer; font-size: 14px; }
+    .safety-checklist input[type="checkbox"] { transform: scale(1.2); margin-left: 10px; cursor: pointer; }
+
+    .btn-insta { background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%); color: white; width: 100%; padding: 15px; font-size: 16px; cursor: pointer; margin-bottom: 15px;}
+    .btn-insta:hover { opacity: 0.9; }
+
+    .quick-links { display: flex; justify-content: space-between; margin-bottom: 15px; }
+    .btn-gmail { background: #ea4335; color: white; width: 48%; padding: 12px; font-size: 15px; }
+    .btn-gmail:hover { background: #c0392b; }
+    .btn-facebook { background: #1877f2; color: white; width: 48%; padding: 12px; font-size: 15px; }
+    .btn-facebook:hover { background: #145dbf; }
+
+    .btn-success { background: #27ae60; color: white; width: 100%; padding: 15px; font-size: 16px; margin-bottom: 15px; border: 2px solid #2ecc71;}
+    .btn-success:hover { background: #2ecc71; }
+    
+    .history { margin-top: 15px; background: #2a2a2a; padding: 15px; border-radius: 10px; text-align: right; max-height: 250px; overflow-y: auto; font-size: 13px; direction: rtl; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #444; margin: 8px 0; direction: ltr; text-align: left; background: #222; padding: 10px; border-radius: 5px; }
+    .btn-delete { background: #e74c3c; color: white; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; font-size: 12px; margin-right: 10px; }
+    .btn-delete:hover { background: #c0392b; }
+    
+    .history-actions { display: flex; justify-content: space-between; margin-bottom: 15px; }
+    .btn-copy-all { background: #3498db; color: white; width: 48%; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .btn-copy-all:hover { background: #2980b9; }
+    .btn-delete-all { background: #e74c3c; color: white; width: 48%; padding: 10px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; }
+    .btn-delete-all:hover { background: #c0392b; }
+
+    .browser-container { margin-top: 25px; background: #222; padding: 15px; border-radius: 15px; border: 2px solid #9b59b6; text-align: right; }
+    .browser-header { display: flex; gap: 10px; margin-bottom: 15px; }
+    .browser-input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #555; background: #111; color: #fff; direction: ltr; text-align: left; }
+    .browser-btn { padding: 10px 15px; background: #9b59b6; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .browser-btn:hover { background: #8e44ad; }
+    .tabs-header { display: flex; gap: 5px; overflow-x: auto; margin-bottom: 0; padding-bottom: 5px; direction: ltr; scrollbar-width: thin; }
+    .tab-btn { padding: 8px 12px; background: #444; border: none; color: white; cursor: pointer; border-radius: 8px 8px 0 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 13px; }
+    .tab-btn.active { background: #9b59b6; }
+    .tab-close { background: transparent; color: #fff; border: none; cursor: pointer; font-size: 12px; padding: 0 5px; margin-left: 5px; }
+    .tab-close:hover { color: #e74c3c; }
+    .iframe-container { width: 100%; height: 450px; background: #fff; border-radius: 8px; border-top-left-radius: 0; display: none; overflow: hidden; }
+    .iframe-container.active { display: block; }
+    iframe { width: 100%; height: 100%; border: none; }
+</style>
+
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <link rel="manifest" href="./manifest.json?v=v1785030658027">
+    <meta name="theme-color" content="#6a2068">
+    <link rel="apple-touch-icon" href="./icon-192.png?v=v1785030658027">
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js?v=v1785030658027')
+            .then(reg => console.log('SW Registered'))
+            .catch(err => console.log('SW Failed', err));
+        });
+      }
+    </script>
+</head>
+<body>
+
+<!-- شاشة الحماية (تسجيل الدخول) -->
+<div id="loginOverlay" class="login-overlay">
+    <div class="login-box">
+        <h3>🔒 الوصول السري للأداة</h3>
+        <input type="password" id="loginPassword" class="login-input" placeholder="أدخل كلمة المرور المشفرة...">
+        <button onclick="checkPassword()" class="login-btn-submit">تسجيل الدخول</button>
+        <span id="loginError" class="error-msg">❌ كلمة المرور غير صحيحة، حاول تاني!</span>
+    </div>
+</div>
+
+<!-- المحتوى الرئيسي (مخفي لحين إدخال الباسورد) -->
+<div id="mainContentWrapper" style="display: none;">
+
+    <div class="container">
+        <h2>مولد الحسابات + نظام الحماية</h2>
+
+        <div class="base-email-box">
+            <label>الإيميل الأساسي (Gmail):</label>
+            <input id="baseEmail" type="text" value="Omarsalam2214@gmail.com">
+        </div>
+
+        <div class="input-group">
+            <span class="label-badge">الاسم</span>
+            <input id="fullname" class="data-input" type="text" readonly="">
+            <button class="btn-copy" onclick="copyText('fullname', this)">نسخ</button>
+        </div>
+
+        <div class="input-group">
+            <span class="label-badge">اليوزر</span>
+            <input id="username" class="data-input" type="text" readonly="">
+            <button class="btn-copy" onclick="copyText('username', this)">نسخ</button>
+        </div>
+
+        <div class="input-group">
+            <span class="label-badge">الإيميل</span>
+            <input id="email" class="data-input" type="text" readonly="">
+            <button class="btn-copy" onclick="copyText('email', this)">نسخ</button>
+        </div>
+
+        <div class="input-group">
+            <span class="label-badge">الباسورد</span>
+            <input id="password" class="data-input" type="text" readonly="">
+            <button class="btn-copy" onclick="copyText('password', this)">نسخ</button>
+        </div>
+        
+        <div class="input-group">
+            <span class="label-badge">صورة</span>
+            <input id="profilePic" class="data-input" type="text" readonly="" value="https://thispersondoesnotexist.com/">
+            <div style="display: flex; gap: 5px;">
+                <button class="btn-copy" onclick="window.open('https://thispersondoesnotexist.com/', '_blank')">افتح الصورة</button>
+                <button class="btn-download" onclick="downloadImage()">⬇️ تنزيل الصورة</button>
+            </div>
+        </div>
+
+        <button class="btn-generate" id="genBtn" onclick="generateData()">🔄 توليد بيانات جديدة</button>
+
+        <div class="safety-checklist">
+            <strong style="color: #e74c3c; display: block; margin-bottom: 10px;">⚠️ مفكرة خطوات الأمان (اختياري):</strong>
+            <label><input type="checkbox" id="checkIP"> غيرت الـ IP (عملت وضع الطيران لمدة 10 ثواني وقفلته).</label>
+            <label><input type="checkbox" id="checkIncognito"> فتحت نافذة متصفح خفي (Incognito) جديدة ونظيفة.</label>
+        </div>
+
+        <button class="btn-insta" id="instaBtn" onclick="openInsta()">🚀 فتح إنستجرام للتسجيل</button>
+        
+        <div class="quick-links">
+            <button class="btn-gmail" onclick="window.open('https://mail.google.com/', '_blank')">📧 فتح جيميل</button>
+            <button class="btn-facebook" onclick="window.open('https://www.facebook.com/', '_blank')">📘 فتح فيسبوك</button>
+        </div>
+        
+        <button class="btn-success" id="saveBtn" onclick="saveAccount()">✅ تم إنشاء الحساب بنجاح (حفظ في المتصفح وفايربيز)</button>
+        
+        <div class="history" id="historyBox" style="display: none;">
+            <h4 style="margin:0 0 10px 0; color: #2ecc71; text-align:right;">الحسابات المحفوظة:</h4>
+            <div class="history-actions">
+                <button class="btn-copy-all" id="copyAllBtn" onclick="copyAllAccounts()">📋 نسخ الكل</button>
+                <button class="btn-delete-all" onclick="deleteAllAccounts()">🗑️ مسح الكل</button>
+            </div>
+            <div id="historyList"></div>
+        </div>
+
+        <!-- قسم المتصفح الداخلي الجديد -->
+        <div class="browser-container">
+            <h4 style="margin:0 0 10px 0; color: #9b59b6; text-align:center;">🌐 المشغل الآمن (متعدد التابات)</h4>
+            <div class="browser-header">
+                <button class="browser-btn" onclick="addNewTab()">➕ إضافة</button>
+                <input type="text" id="urlInput" class="browser-input" placeholder="اكتب الرابط هنا (https...)">
+            </div>
+            <div class="tabs-header" id="tabsHeader"></div>
+            <div id="iframesWrapper"></div>
+            <p style="font-size: 11px; color: #aaa; margin-top: 10px; text-align: center;">* التصفح محمي بنظام Sandbox و إخفاء المسار (No-Referrer)</p>
+        </div>
+
+    </div>
+
+    <footer style="background: rgba(13, 17, 30, 0.45); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px); border-top: 1px solid rgba(255, 255, 255, 0.15); padding: 30px 20px; text-align: center; color: #fff; margin-top: 40px; box-shadow: 0 -10px 30px rgba(0,0,0,0.5);">
+        <p style="font-size: 22px; font-weight: bold; text-shadow: 0 0 10px rgba(255,255,255,0.4); margin-bottom: 10px; letter-spacing: 1px;">© 2027 _ 2026 ENG OMAR TV. All Rights Reserved.</p>
+        <p style="color: #2ecc71; text-shadow: 0 0 10px rgba(46, 204, 113, 0.6); font-size: 18px; font-weight: bold; margin-bottom: 25px;">اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ ﷺ</p>
+        
+        <div style="margin-top: 20px;">
+            <a href="https://t.me/livein2027" target="_blank" style="display: inline-block; background: rgba(10, 15, 25, 0.6); color: #3498db; padding: 12px 30px; text-decoration: none; border-radius: 30px; font-size: 18px; font-weight: bold; border: 1.5px solid #3498db; box-shadow: 0 0 15px rgba(52, 152, 219, 0.4), inset 0 0 10px rgba(52, 152, 219, 0.2); transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);">
+                💬 تواصل مع المبرمج
+            </a>
+        </div>
+    </footer>
+
+</div> <!-- نهاية المحتوى الرئيسي -->
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCA8tjD2nzixDARhXApDLZrtDBIqJY_0I0",
+  authDomain: "myyppproject.firebaseapp.com",
+  databaseURL: "https://myyppproject-default-rtdb.firebaseio.com",
+  projectId: "myyppproject",
+  storageBucket: "myyppproject.firebasestorage.app",
+  messagingSenderId: "679811302650",
+  appId: "1:679811302650:web:23da36e87af1845194b543",
+  measurementId: "G-8X5ET6BQFY"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+const firstNames = ["Ahmed", "Mohamed", "Mahmoud", "Ali", "Omar", "Youssef", "Sara", "Nour", "Mariam", "Salma"];
+const lastNames = ["Hassan", "Ibrahim", "Fawzy", "Kamal", "Tarek", "Saeed", "Adel", "Nabil", "Gaber"];
+let savedAccounts = JSON.parse(localStorage.getItem("instaAccounts")) || [];
+
+function generatePassword(length) {
+    const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%";
+    let pass = "";
+    for (let i = 0; i < length; i++) {
+        pass += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return pass;
+}
+
+function generateData() {
+    let fName = firstNames[Math.floor(Math.random() * firstNames.length)];
+    let lName = lastNames[Math.floor(Math.random() * lastNames.length)];
+    let randomNum = Math.floor(Math.random() * 90000) + 10000;
+    let user = `${fName.toLowerCase()}_${lName.toLowerCase()}${randomNum}`;
+    let pass = generatePassword(12);
+    let baseEmail = document.getElementById("baseEmail").value.trim();
+    
+    if(baseEmail.includes("@")) {
+        let parts = baseEmail.split("@");
+        document.getElementById("email").value = `${parts[0]}+${user}@${parts[1]}`;
+    } else {
+        alert("تأكد إن الإيميل الأساسي مكتوب صح!");
+        return;
+    }
+
+    document.getElementById("fullname").value = `${fName} ${lName}`;
+    document.getElementById("username").value = user;
+    document.getElementById("password").value = pass;
+    
+    document.getElementById("checkIP").checked = false;
+    document.getElementById("checkIncognito").checked = false;
+}
+
+function copyText(id, btnElement) {
+    let textToCopy = document.getElementById(id).value;
+    if (!textToCopy) return;
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        let originalText = btnElement.innerText;
+        btnElement.innerText = "تم";
+        btnElement.style.background = "#28a745";
+        setTimeout(() => { btnElement.innerText = originalText; btnElement.style.background = "#4CAF50"; }, 1200);
+    });
+}
+
+// دالة التنزيل المباشر للصورة الجديدة
+async function downloadImage() {
+    const imageUrl = "https://thispersondoesnotexist.com/";
+    try {
+        const response = await fetch(imageUrl);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = blobUrl;
+        link.download = `profile_picture_${Date.now()}.jpg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(blobUrl);
+    } catch (error) {
+        window.open(imageUrl, '_blank');
+    }
+}
+
+function openInsta() {
+    window.open("https://www.instagram.com/accounts/emailsignup/", "_blank");
+}
+
+function saveAccount() {
+    let user = document.getElementById("username").value;
+    if(!user) return;
+
+    let accountData = { 
+        name: document.getElementById("fullname").value, 
+        user: user, 
+        email: document.getElementById("email").value, 
+        pass: document.getElementById("password").value 
+    };
+    
+    savedAccounts.push(accountData);
+    localStorage.setItem("instaAccounts", JSON.stringify(savedAccounts));
+    updateHistoryUI();
+    
+    try {
+        const accountsRef = ref(db, 'saved_accounts');
+        const newAccountRef = push(accountsRef);
+        set(newAccountRef, {
+            fullName: accountData.name,
+            username: accountData.user,
+            email: accountData.email,
+            password: accountData.pass,
+            createdAt: new Date().toLocaleString()
+        }).then(() => {
+            console.log("تم الرفع لفايربيز بنجاح!");
+        }).catch((err) => {
+            console.error("فشل الرفع لفايربيز: ", err);
+        });
+    } catch (e) {
+        console.error("خطأ غير متوقع في قاعدة البيانات: ", e);
+    }
+    
+    alert("تم حفظ الحساب بنجاح! وتقدر تعمل حساب جديد دلوقتي.");
+    
+    document.getElementById("checkIP").checked = false;
+    document.getElementById("checkIncognito").checked = false;
+}
+
+function deleteAccount(index) {
+    if(confirm("متأكد إنك عايز تمسح الحساب ده من القايمة هنا؟")) {
+        savedAccounts.splice(index, 1);
+        localStorage.setItem("instaAccounts", JSON.stringify(savedAccounts));
+        updateHistoryUI();
+    }
+}
+
+function deleteAllAccounts() {
+    if(confirm("متأكد إنك عايز تمسح كل الحسابات المحفوظة من المتصفح؟")) {
+        savedAccounts = [];
+        localStorage.removeItem("instaAccounts");
+        updateHistoryUI();
+    }
+}
+
+function copyAllAccounts() {
+    if (savedAccounts.length === 0) return;
+    
+    let textToCopy = "";
+    for(let i = savedAccounts.length - 1; i >= 0; i--) {
+        let acc = savedAccounts[i];
+        textToCopy += `Email: ${acc.email} | User: ${acc.user} | Pass: ${acc.pass}\n`;
+    }
+    
+    navigator.clipboard.writeText(textToCopy).then(() => {
+        let btn = document.getElementById("copyAllBtn");
+        let originalText = btn.innerText;
+        btn.innerText = "✅ تم النسخ";
+        btn.style.background = "#2ecc71";
+        setTimeout(() => { 
+            btn.innerText = originalText; 
+            btn.style.background = "#3498db"; 
+        }, 2000);
+    });
+}
+
+function updateHistoryUI() {
+    let historyBox = document.getElementById("historyBox");
+    let historyList = document.getElementById("historyList");
+    if(savedAccounts.length > 0) {
+        historyBox.style.display = "block";
+        historyList.innerHTML = "";
+        for(let i = savedAccounts.length - 1; i >= 0; i--) {
+            let acc = savedAccounts[i];
+            historyList.innerHTML += `
+            <div class="history-item">
+                <div style="flex-grow: 1; line-height: 1.6;">
+                    <strong style="color:#3498db;">Email:</strong> ${acc.email} <br>
+                    <strong style="color:#f1c40f;">User:</strong> ${acc.user} <br> 
+                    <strong style="color:#e74c3c;">Pass:</strong> ${acc.pass}
+                </div>
+                <button class="btn-delete" onclick="deleteAccount(${i})">🗑️ مسح</button>
+            </div>`;
+        }
+    } else {
+        historyBox.style.display = "none";
+    }
+}
+
+let tabCount = 0;
+function addNewTab(customUrl = null) {
+    let url = customUrl || document.getElementById("urlInput").value.trim();
+    if(!url) {
+        alert("اكتب رابط الموقع الأول!");
+        return;
+    }
+    if(!url.startsWith('http')) url = 'https://' + url;
+
+    tabCount++;
+    let tabId = 'tab_' + tabCount;
+
+    let tabBtn = document.createElement('div');
+    tabBtn.className = 'tab-btn';
+    tabBtn.id = 'btn_' + tabId;
+    
+    let shortUrl = url.replace('https://', '').replace('http://', '').split('/')[0];
+    
+    tabBtn.innerHTML = `${shortUrl} <button class="tab-close" onclick="closeTab('${tabId}', event)">✖</button>`;
+    tabBtn.onclick = () => switchTab(tabId);
+
+    let frameContainer = document.createElement('div');
+    frameContainer.className = 'iframe-container';
+    frameContainer.id = 'frame_' + tabId;
+    frameContainer.innerHTML = `<iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>`;
+
+    document.getElementById('tabsHeader').appendChild(tabBtn);
+    document.getElementById('iframesWrapper').appendChild(frameContainer);
+
+    if(!customUrl) {
+        document.getElementById("urlInput").value = '';
+    }
+    switchTab(tabId);
+}
+
+function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.iframe-container').forEach(frame => frame.classList.remove('active'));
+
+    document.getElementById('btn_' + tabId).classList.add('active');
+    document.getElementById('frame_' + tabId).classList.add('active');
+}
+
+function closeTab(tabId, event) {
+    event.stopPropagation();
+    document.getElementById('btn_' + tabId).remove();
+    document.getElementById('frame_' + tabId).remove();
+    
+    let remainingTabs = document.querySelectorAll('.tab-btn');
+    if(remainingTabs.length > 0) {
+        let firstTabId = remainingTabs[0].id.replace('btn_', '');
+        switchTab(firstTabId);
+    }
+}
+
+function checkPassword() {
+    let pass = document.getElementById("loginPassword").value;
+    let errorMsg = document.getElementById("loginError");
+    let overlay = document.getElementById("loginOverlay");
+    let mainContent = document.getElementById("mainContentWrapper");
+
+    if (pass === "#ZMsd42d*") {
+        overlay.style.opacity = "0";
+        setTimeout(() => {
+            overlay.style.display = "none";
+            mainContent.style.display = "block";
+        }, 400);
+    } else {
+        errorMsg.style.opacity = "1";
+        setTimeout(() => {
+            errorMsg.style.opacity = "0";
+        }, 3000);
+    }
+}
+
+document.getElementById("loginPassword").addEventListener("keyup", function(event) {
+    if (event.key === "Enter") {
+        checkPassword();
+    }
+});
+
+// ربط الدوال بالويندو
+window.generateData = generateData;
+window.copyText = copyText;
+window.downloadImage = downloadImage; // ربط دالة التنزيل
+window.openInsta = openInsta;
+window.saveAccount = saveAccount;
+window.deleteAccount = deleteAccount;
+window.deleteAllAccounts = deleteAllAccounts;
+window.copyAllAccounts = copyAllAccounts;
+window.addNewTab = addNewTab;
+window.switchTab = switchTab;
+window.closeTab = closeTab;
+window.checkPassword = checkPassword;
+
+// تشغيل التوليد المبدئي وعرض السجل
+generateData();
+updateHistoryUI();
+
+// فتح المواقع الافتراضية
+addNewTab('https://mail.google.com/mail/u/1/#inbox');
+addNewTab('https://www.instagram.com/accounts/emailsignup/?next=');
+</script>
+
+</body></html>
